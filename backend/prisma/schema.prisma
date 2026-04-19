@@ -1,0 +1,82 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  watchlistItems WatchlistItem[]
+  folders        Folder[]
+  swipedItems    SwipedItem[]
+}
+
+model Folder {
+  id        String          @id @default(cuid())
+  name      String
+  parentId  String?
+  parent    Folder?         @relation("FolderChildren", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Folder[]        @relation("FolderChildren")
+  items     WatchlistItem[]
+  position  Float           @default(0)
+  color     String          @default("#7c5cfc")
+  icon      String          @default("📁")
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  userId    String?
+  user      User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SwipedItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tmdbId    Int
+  mediaType String
+  action    String   // "LIKED" ou "PASSED"
+  createdAt DateTime @default(now())
+
+  @@unique([tmdbId, mediaType, userId])
+}
+
+model WatchlistItem {
+  id            String    @id @default(cuid())
+  folderId      String?
+  folder        Folder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  tmdbId        Int
+  mediaType     String
+  title         String
+  originalTitle String?
+  posterPath    String?
+  backdropPath  String?
+  overview      String?   @db.Text
+  releaseDate   String?
+  voteAverage   Float?
+  voteCount     Int?
+  genreIds      Json
+  genreNames    Json
+  runtime       Int?
+  popularity    Float?
+  position      Float     @default(0)
+  watched       Boolean   @default(false)
+  watchedAt     DateTime?
+  userRating    Float?
+  userNotes     String?   @db.Text
+  priority      String?
+  addedAt       DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  userId        String?
+  user          User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tmdbId, mediaType, userId])
+}
