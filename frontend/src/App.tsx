@@ -7,6 +7,7 @@ import FolderPage from './pages/FolderPage';
 import PourToiPage from './pages/ScrollPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import LandingPage from './pages/LandingPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
 export default function App() {
@@ -22,17 +23,19 @@ export default function App() {
 
   return (
     <Routes>
+      {/* Public routes — redirect to watchlist when already authenticated */}
+      <Route path="/" element={user ? <Navigate to="/watchlist" replace /> : <LandingPage />} />
       <Route path="/login" element={user ? <Navigate to="/watchlist" replace /> : <LoginPage />} />
       <Route path="/register" element={user ? <Navigate to="/watchlist" replace /> : <RegisterPage />} />
+
+      {/* Protected layout — all authenticated pages */}
       <Route
-        path="/"
         element={
           <ProtectedRoute>
             <Layout />
           </ProtectedRoute>
         }
       >
-        <Route index element={<Navigate to="/watchlist" replace />} />
         <Route path="watchlist" element={<WatchlistPage />} />
         <Route path="discover" element={<DiscoverPage />} />
         <Route path="pour-toi" element={<PourToiPage />} />
