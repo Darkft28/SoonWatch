@@ -34,7 +34,7 @@ Application web de gestion de watchlist cinéma et séries, avec découverte de 
 ### 1. Cloner le projet
 
 ```bash
-git clone <url-du-repo>
+git clone https://github.com/Darkft28/SoonWatch.git
 cd SoonWatch
 ```
 
